@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DU PMICS | InfoSec & Cryptography — Midterm Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-100: #0aff0a;
+  --green-200: #08d908;
+  --green-300: #06b206;
+  --green-400: #049404;
+  --green-dim: #0a3d0a;
+  --green-glow: rgba(10, 255, 10, 0.15);
+  --green-glow-strong: rgba(10, 255, 10, 0.35);
+  --bg-primary: #050a05;
+  --bg-secondary: #0a120a;
+  --bg-card: #0d170d;
+  --bg-card-hover: #101f10;
+  --border-color: #1a2e1a;
+  --border-glow: #0aff0a33;
+  --text-primary: #c8e6c8;
+  --text-secondary: #7aaa7a;
+  --text-dim: #4a6a4a;
+  --danger: #ff3333;
+  --danger-dim: #3d0a0a;
+  --warning: #ffaa00;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--green-400) var(--bg-primary); }
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'IBM Plex Mono', monospace;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+#matrix-rain {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(5,10,5,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 2rem;
+}
+nav .nav-inner {
+  max-width: 1400px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; height: 60px;
+}
+nav .logo {
+  font-family: 'Playfair Display', serif; font-weight: 900; font-size: 1.1rem;
+  color: var(--green-100); text-shadow: 0 0 20px var(--green-glow-strong); letter-spacing: 2px;
+}
+nav .logo span { color: var(--text-dim); font-weight: 400; font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace; margin-left: 8px; }
+nav ul { list-style: none; display: flex; gap: 2rem; }
+nav a {
+  color: var(--text-secondary); text-decoration: none; font-size: 0.75rem;
+  letter-spacing: 2px; text-transform: uppercase; transition: all 0.3s; position: relative;
+}
+nav a:hover { color: var(--green-100); text-shadow: 0 0 10px var(--green-glow); }
+nav a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 1px;
+  background: var(--green-100); transform: scaleX(0); transition: transform 0.3s;
+}
+nav a:hover::after { transform: scaleX(1); }
+
+/* HERO */
+.hero {
+  position: relative; z-index: 1; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 2rem; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, var(--green-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-content { position: relative; z-index: 2; }
+.hero-badge {
+  display: inline-block; border: 1px solid var(--border-color);
+  padding: 6px 20px; font-size: 0.65rem; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--text-dim); margin-bottom: 2rem; background: var(--bg-secondary);
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 900; line-height: 1.1; color: var(--green-100);
+  text-shadow: 0 0 60px var(--green-glow-strong), 0 0 120px var(--green-glow); margin-bottom: 1rem;
+}
+.hero h1 .ampersand { font-style: italic; color: var(--text-dim); font-weight: 400; }
+.hero h2 {
+  font-family: 'IBM Plex Mono', monospace; font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+  font-weight: 300; color: var(--text-secondary); margin-bottom: 3rem;
+  letter-spacing: 3px; text-transform: uppercase;
+}
+.hero-meta { display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap; margin-bottom: 3rem; }
+.hero-meta-item { text-align: center; }
+.hero-meta-item .value {
+  font-size: 2rem; font-weight: 700; color: var(--green-100);
+  text-shadow: 0 0 20px var(--green-glow);
+}
+.hero-meta-item .label { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+.hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 14px 32px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; letter-spacing: 2px;
+  text-transform: uppercase; text-decoration: none; border: 1px solid var(--green-300);
+  color: var(--green-100); background: transparent; cursor: pointer; transition: all 0.3s;
+}
+.btn:hover {
+  background: var(--green-100); color: var(--bg-primary);
+  box-shadow: 0 0 30px var(--green-glow-strong), 0 0 60px var(--green-glow);
+}
+.btn-ghost { border-color: var(--border-color); color: var(--text-secondary); }
+.btn-ghost:hover { border-color: var(--green-300); color: var(--green-100); background: var(--green-dim); }
+
+.scroll-indicator {
+  position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: var(--text-dim); font-size: 0.6rem; letter-spacing: 3px;
+  text-transform: uppercase; animation: pulse-down 2s infinite;
+}
+@keyframes pulse-down {
+  0%,100% { opacity: 0.3; transform: translateX(-50%) translateY(0); }
+  50% { opacity: 0.8; transform: translateX(-50%) translateY(8px); }
+}
+
+/* SECTIONS */
+section { position: relative; z-index: 1; padding: 6rem 2rem; }
+.section-container { max-width: 1200px; margin: 0 auto; }
+.section-header { margin-bottom: 4rem; }
+.section-label {
+  font-size: 0.65rem; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--green-300); margin-bottom: 1rem; display: flex; align-items: center; gap: 12px;
+}
+.section-label::before { content: ''; width: 30px; height: 1px; background: var(--green-300); }
+.section-title {
+  font-family: 'Playfair Display', serif; font-size: clamp(2rem,4vw,3rem);
+  font-weight: 900; color: var(--text-primary); line-height: 1.2;
+}
+.section-subtitle { font-size: 0.85rem; color: var(--text-secondary); margin-top: 1rem; max-width: 600px; }
+
+/* EXAM INFO */
+.exam-info {
+  background: var(--bg-secondary); border: 1px solid var(--border-color);
+  padding: 2rem 2.5rem; margin-bottom: 3rem; position: relative;
+}
+.exam-info::before {
+  content: 'EXAM FORMAT'; position: absolute; top: -10px; left: 20px;
+  background: var(--bg-secondary); padding: 0 12px; font-size: 0.6rem;
+  letter-spacing: 3px; color: var(--green-300);
+}
+.exam-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1.5rem; }
+.exam-info-item { display: flex; align-items: baseline; gap: 8px; }
+.exam-info-item .icon { color: var(--green-100); font-size: 0.8rem; }
+.exam-info-item strong { color: var(--green-100); font-weight: 600; }
+.exam-info-item span { color: var(--text-secondary); font-size: 0.8rem; }
+
+/* QUESTION CARDS */
+.questions-list { display: flex; flex-direction: column; gap: 2rem; }
+.question-card {
+  background: var(--bg-card); border: 1px solid var(--border-color);
+  transition: all 0.4s; position: relative; overflow: hidden;
+}
+.question-card:hover {
+  border-color: var(--green-400);
+  box-shadow: 0 0 40px var(--green-glow), inset 0 0 40px rgba(10,255,10,0.02);
+}
+.question-card::before {
+  content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
+  background: linear-gradient(180deg, var(--green-100), var(--green-400), transparent);
+}
+.question-header {
+  display: flex; align-items: flex-start; gap: 1.5rem; padding: 2rem 2.5rem 1rem;
+  cursor: pointer; user-select: none;
+}
+.question-number {
+  font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900;
+  color: var(--green-dim); line-height: 1; min-width: 60px;
+  text-shadow: 0 0 20px var(--green-glow);
+}
+.question-title-area { flex: 1; }
+.question-topic { font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; color: var(--green-300); margin-bottom: 6px; }
+.question-main-title {
+  font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700;
+  color: var(--text-primary); line-height: 1.4;
+}
+.question-marks {
+  background: var(--green-dim); border: 1px solid var(--green-400);
+  padding: 4px 14px; font-size: 0.7rem; color: var(--green-100);
+  white-space: nowrap; letter-spacing: 1px;
+}
+.question-toggle {
+  color: var(--green-300); font-size: 1.2rem; transition: transform 0.3s;
+  cursor: pointer; background: none; border: none; padding: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.question-card.open .question-toggle { transform: rotate(180deg); }
+.question-body { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1); }
+.question-card.open .question-body { max-height: 2000px; }
+.question-body-inner { padding: 0 2.5rem 2rem; padding-left: calc(2.5rem + 60px + 1.5rem); }
+.sub-question {
+  margin-bottom: 1.5rem; padding: 1.2rem 1.5rem;
+  background: var(--bg-secondary); border-left: 2px solid var(--green-400);
+}
+.sub-question-label {
+  font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--green-200); margin-bottom: 6px; display: flex; justify-content: space-between;
+}
+.sub-question p { font-size: 0.9rem; color: var(--text-primary); line-height: 1.7; }
+.hint-tag {
+  display: inline-block; padding: 2px 8px; font-size: 0.6rem;
+  background: rgba(255,170,0,0.1); border: 1px solid rgba(255,170,0,0.3);
+  color: var(--warning); letter-spacing: 1px; margin-top: 8px;
+}
+
+/* MCQ SECTION */
+#mcq-section {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+.mcq-controls {
+  display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;
+  align-items: center; justify-content: space-between;
+}
+.mcq-progress { display: flex; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--text-secondary); }
+.progress-bar-outer { width: 200px; height: 3px; background: var(--bg-card); border-radius: 2px; overflow: hidden; }
+.progress-bar-inner { height: 100%; background: var(--green-100); width: 0%; transition: width 0.4s; box-shadow: 0 0 10px var(--green-glow); }
+.mcq-score { font-size: 0.75rem; color: var(--text-dim); letter-spacing: 1px; }
+.mcq-grid { display: flex; flex-direction: column; gap: 1.5rem; }
+.mcq-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 2rem; transition: all 0.3s; }
+.mcq-card.answered-correct { border-color: var(--green-400); background: rgba(10,255,10,0.02); }
+.mcq-card.answered-incorrect { border-color: var(--danger); background: rgba(255,51,51,0.02); }
+.mcq-question-num { font-size: 0.6rem; letter-spacing: 3px; color: var(--green-300); margin-bottom: 8px; text-transform: uppercase; }
+.mcq-question-text { font-size: 0.95rem; color: var(--text-primary); margin-bottom: 1.2rem; line-height: 1.7; font-weight: 500; }
+.mcq-options { display: flex; flex-direction: column; gap: 8px; }
+.mcq-option {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+  border: 1px solid var(--border-color); background: var(--bg-secondary);
+  cursor: pointer; transition: all 0.2s; font-size: 0.85rem; color: var(--text-secondary);
+}
+.mcq-option:hover:not(.disabled) { border-color: var(--green-400); color: var(--text-primary); background: var(--bg-card-hover); }
+.mcq-option.selected { border-color: var(--green-300); color: var(--green-100); background: var(--green-dim); }
+.mcq-option.correct { border-color: var(--green-100); color: var(--green-100); background: rgba(10,255,10,0.08); }
+.mcq-option.incorrect { border-color: var(--danger); color: var(--danger); background: var(--danger-dim); }
+.mcq-option.disabled { cursor: default; opacity: 0.6; }
+.mcq-option.disabled.correct { opacity: 1; }
+.mcq-option-marker {
+  width: 22px; height: 22px; border: 1px solid var(--text-dim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; flex-shrink: 0; font-weight: 600;
+}
+.mcq-option.selected .mcq-option-marker, .mcq-option.correct .mcq-option-marker { border-color: var(--green-100); color: var(--green-100); }
+.mcq-option.incorrect .mcq-option-marker { border-color: var(--danger); color: var(--danger); }
+.mcq-explanation {
+  margin-top: 1rem; padding: 1rem 1.2rem; background: var(--bg-primary);
+  border-left: 2px solid var(--green-400); font-size: 0.8rem;
+  color: var(--text-secondary); line-height: 1.7; display: none;
+}
+.mcq-explanation.visible { display: block; animation: fadeSlideIn 0.3s ease; }
+.mcq-explanation strong { color: var(--green-100); }
+@keyframes fadeSlideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+.mcq-actions { margin-top: 3rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+.result-banner {
+  display: none; background: var(--bg-card); border: 1px solid var(--green-400);
+  padding: 2rem; margin-top: 2rem; text-align: center;
+}
+.result-banner.visible { display: block; animation: fadeSlideIn 0.5s ease; }
+.result-score {
+  font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 900;
+  color: var(--green-100); text-shadow: 0 0 30px var(--green-glow-strong);
+}
+.result-text { font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem; }
+
+/* FOOTER */
+footer {
+  position: relative; z-index: 1; padding: 3rem 2rem;
+  border-top: 1px solid var(--border-color); text-align: center;
+}
+footer p { font-size: 0.7rem; color: var(--text-dim); letter-spacing: 2px; }
+footer .footer-glow { color: var(--green-300); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  nav ul { display: none; }
+  .hero h1 { font-size: 2rem; }
+  .question-header { flex-direction: column; padding: 1.5rem; }
+  .question-body-inner { padding: 0 1.5rem 1.5rem; }
+  .question-number { font-size: 1.8rem; }
+  .exam-info-grid { grid-template-columns: 1fr; }
+  .hero-meta { gap: 1.5rem; }
+  section { padding: 3rem 1rem; }
+}
+
+.fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+
+@keyframes glitch-1 {
+  0%,100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+  20% { clip-path: inset(20% 0 60% 0); transform: translate(-2px, 2px); }
+  40% { clip-path: inset(60% 0 10% 0); transform: translate(2px, -1px); }
+  60% { clip-path: inset(40% 0 30% 0); transform: translate(-1px, 1px); }
+}
+.hero h1:hover { animation: glitch-1 0.3s linear; }
+.typing-cursor::after { content: '_'; animation: blink 1s infinite; color: var(--green-100); }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<canvas id="matrix-rain"></canvas>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">DU//PMICS <span>v2026.mid</span></div>
+    <ul>
+      <li><a href="#questions">Questions</a></li>
+      <li><a href="#mcq-section">MCQ Quiz</a></li>
+      <li><a href="#" id="top-link">Top</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Dhaka University &mdash; Professional Masters in Information & Cyber Security</div>
+    <h1>Information Security<br><span class="ampersand">&amp;</span> Cryptography</h1>
+    <h2 class="typing-cursor">Midterm Examination Preparation</h2>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><div class="value">10</div><div class="label">Question Sets</div></div>
+      <div class="hero-meta-item"><div class="value">03</div><div class="label">To Answer</div></div>
+      <div class="hero-meta-item"><div class="value">10</div><div class="label">Marks Each</div></div>
+      <div class="hero-meta-item"><div class="value">40</div><div class="label">MCQs</div></div>
+    </div>
+    <div class="hero-cta">
+      <a href="#questions" class="btn">View Questions</a>
+      <a href="#mcq-section" class="btn btn-ghost">Take MCQ Quiz</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">scroll<br>&#9660;</div>
+</section>
+
+<section id="questions">
+  <div class="section-container">
+    <div class="section-header fade-in">
+      <div class="section-label">Section A</div>
+      <h2 class="section-title">Probable Exam Questions</h2>
+      <p class="section-subtitle">10 probable question sets covering every topic from all 3 slides. The actual exam will have 5 questions (answer any 3, 10 marks each). Study all sets below for full coverage.</p>
+    </div>
+
+    <div class="exam-info fade-in">
+      <div class="exam-info-grid">
+        <div class="exam-info-item"><span class="icon">&#9632;</span><span><strong>Total Questions:</strong> 05</span></div>
+        <div class="exam-info-item"><span class="icon">&#9632;</span><span><strong>Answer Required:</strong> Any 03</span></div>
+        <div class="exam-info-item"><span class="icon">&#9632;</span><span><strong>Marks per Question:</strong> 10</span></div>
+        <div class="exam-info-item"><span class="icon">&#9632;</span><span><strong>Sub-questions:</strong> 2&ndash;3 per question</span></div>
+        <div class="exam-info-item"><span class="icon">&#9632;</span><span><strong>Total Marks:</strong> 30</span></div>
+        <div class="exam-info-item"><span class="icon">&#9632;</span><span><strong>Course:</strong> InfoSec &amp; Cryptography</span></div>
+      </div>
+    </div>
+
+    <div class="questions-list" id="questions-list">
+      <!-- Populated by JS safely -->
+    </div>
+  </div>
+</section>
+
+<section id="mcq-section">
+  <div class="section-container">
+    <div class="section-header fade-in">
+      <div class="section-label">Section B</div>
+      <h2 class="section-title">MCQ Self-Assessment</h2>
+      <p class="section-subtitle">Test your knowledge with 40 multiple-choice questions covering every topic from all 3 class slides. Select an answer to see instant feedback and detailed explanations.</p>
+    </div>
+    <div class="mcq-controls fade-in">
+      <div class="mcq-progress">
+        <span id="progress-text">0 / 20 answered</span>
+        <div class="progress-bar-outer"><div class="progress-bar-inner" id="progress-bar"></div></div>
+      </div>
+      <div class="mcq-score" id="score-display">Score: 0 / 0</div>
+    </div>
+    <div class="mcq-grid" id="mcq-container"></div>
+    <div class="mcq-actions fade-in">
+      <button class="btn" id="reset-btn">Reset Quiz</button>
+    </div>
+    <div class="result-banner" id="result-banner">
+      <div class="result-score" id="final-score"></div>
+      <div class="result-text" id="final-text"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>DU PMICS &mdash; Information Security &amp; Cryptography <span class="footer-glow">// Midterm 2026</span></p>
+  <p style="margin-top:8px;font-size:0.6rem;">Built for exam preparation purposes. Content derived from course slides by Mohammad Humayun Kabir, Grameenphone Ltd.</p>
+</footer>
+
+<script>
+// ==================== MATRIX RAIN ====================
+(function() {
+  var canvas = document.getElementById('matrix-rain');
+  var ctx = canvas.getContext('2d');
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  var chars = '01';
+  var fontSize = 14;
+  var columns = Math.floor(canvas.width / fontSize);
+  var drops = [];
+  for (var i = 0; i < columns; i++) drops[i] = 1;
+  function draw() {
+    ctx.fillStyle = 'rgba(5,10,5,0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0aff0a';
+    ctx.font = fontSize + 'px monospace';
+    for (var i = 0; i < drops.length; i++) {
+      var text = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  setInterval(draw, 50);
+})();
+
+// ==================== SAFE DOM HELPERS ====================
+function el(tag, attrs, children) {
+  var e = document.createElement(tag);
+  if (attrs) {
+    Object.keys(attrs).forEach(function(k) {
+      if (k === 'className') e.className = attrs[k];
+      else if (k === 'textContent') e.textContent = attrs[k];
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    });
+  }
+  if (children) {
+    children.forEach(function(c) {
+      if (typeof c === 'string') e.appendChild(document.createTextNode(c));
+      else if (c) e.appendChild(c);
+    });
+  }
+  return e;
+}
+
+// ==================== QUESTIONS DATA ====================
+var questionsData = [
+  {
+    num: '01', topic: 'CIA Triad & Fundamental Concepts',
+    title: 'Confidentiality, Integrity, Availability \u2014 The Pillars of Information Security',
+    subs: [
+      { label: '(a) \u2014 4 Marks', text: 'Define the CIA Triad in the context of information security. Explain each component \u2014 Confidentiality, Integrity, and Availability \u2014 with real-world examples from the telecommunications industry. Also explain the opposite of the CIA Triad (DAD \u2014 Disclosure, Alteration, Denial) and how each element of DAD threatens an organization.', hint: 'Hint: Use SS7 interception for Confidentiality, CDR manipulation for Integrity, DDoS for Availability' },
+      { label: '(b) \u2014 3 Marks', text: 'Differentiate between Information Security (InfoSec), Network Security (NetSec), and Cybersecurity. Illustrate your answer with appropriate analogies and examples showing how each relates to the CIA Triad.', hint: 'Hint: InfoSec = Protecting the treasure (data); NetSec = Protecting the roads (networks); Cybersecurity = Protecting the entire kingdom' },
+      { label: '(c) \u2014 3 Marks', text: 'Analyze the Bangladesh Bank Heist (2016) and the SolarWinds Attack (2020) as case studies. For each case, identify which element(s) of the CIA Triad were violated and explain the attack methodology used.', hint: 'Hint: Bangladesh Bank \u2192 Integrity (SWIFT message modification); SolarWinds \u2192 Multi-stage CIA failure (all 8 steps)' }
+    ]
+  },
+  {
+    num: '02', topic: 'Cyber Threats, Attacks & Threat Modeling',
+    title: 'Classification of Attacks, Threat Sources, and Modeling Frameworks',
+    subs: [
+      { label: '(a) \u2014 4 Marks', text: 'Distinguish between Threat, Vulnerability, and Attack with appropriate examples. Classify attacks into passive and active categories, explaining each sub-type: Eavesdropping, Traffic Analysis (passive); Masquerade, Replay, Modification, Denial of Service (active). Provide a real-world example for each.', hint: 'Hint: Threat = dark cloud; Vulnerability = cracked roof; Attack = the rain. IMSI catchers for passive; SolarWinds for masquerade' },
+      { label: '(b) \u2014 3 Marks', text: 'Explain the four core categories of cyber threats \u2014 Interruption, Interception, Modification, and Fabrication \u2014 and map each to the corresponding element of the CIA Triad that it violates. Use case studies such as the GitHub DDoS (2018), Equifax Breach (2017), Bangladesh Bank Heist (2016), and DigiNotar Scandal (2011).', hint: 'Hint: Interruption \u2192 Availability; Interception \u2192 Confidentiality; Modification \u2192 Integrity; Fabrication \u2192 Integrity+Authenticity' },
+      { label: '(c) \u2014 3 Marks', text: 'What is the STRIDE threat modeling framework? Explain each component (Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege) and discuss how it can be applied with Data Flow Diagrams for application-level threat analysis.', hint: 'Hint: STRIDE developed by Microsoft; best for application-level threat modeling' }
+    ]
+  },
+  {
+    num: '03', topic: 'Security Services, Mechanisms & Defense Frameworks',
+    title: 'The Six Pillars of Security, Kill Chain, and MITRE ATT&CK',
+    subs: [
+      { label: '(a) \u2014 4 Marks', text: 'Describe the six core security services: Authentication, Access Control, Confidentiality, Data Integrity, Nonrepudiation, and Availability. For each service, identify at least one mechanism (tool/technology) that implements it. Explain the relationship between security services and mechanisms using the analogy "services are promises, mechanisms are tools."', hint: 'Hint: Authentication \u2192 MFA/Okta; Integrity \u2192 HMAC/Digital Signatures; Nonrepudiation \u2192 Digital Signatures; Availability \u2192 Redundancy/Load Balancing' },
+      { label: '(b) \u2014 3 Marks', text: 'Explain the 7 stages of the Lockheed Martin Cyber Attack Kill Chain (Reconnaissance, Weaponization, Delivery, Exploitation, Installation, Command & Control, Actions on Objectives). Using the SolarWinds (2020) attack as a case study, map each stage to the corresponding Kill Chain phase.', hint: 'Hint: SolarWinds Step 1=Recon, Step 2=Weaponization (trojanized update), Step 3=Delivery (software update), etc.' },
+      { label: '(c) \u2014 3 Marks', text: 'Compare the Cyber Kill Chain with the MITRE ATT&CK framework. How do they complement each other in defense-in-depth strategy? Explain how SOC analysts can use both frameworks for threat hunting and incident response.', hint: 'Hint: Kill Chain = Strategic/Linear; MITRE ATT&CK = Tactical/Matrix-based. Use together for comprehensive defense.' }
+    ]
+  },
+  {
+    num: '04', topic: 'Classical Encryption & Cipher Techniques',
+    title: 'Substitution Ciphers, Transposition Ciphers, and Cryptanalysis',
+    subs: [
+      { label: '(a) \u2014 4 Marks', text: 'Explain the symmetric cipher model with a diagram. What is the key distribution problem in symmetric encryption? Using the Caesar Cipher, encrypt the plaintext "DEFEND" with a shift of k=5. Show the mathematical formula C = (P + k) mod 26 with step-by-step calculation. Also decrypt the ciphertext "KHOOR" with k=3.', hint: 'Hint: D(3)+5=8(I), E(4)+5=9(J), F(5)+5=10(K), E(4)+5=9(J), N(13)+5=18(S), D(3)+5=8(I) \u2192 IJKJSI. KHOOR with k=3 \u2192 HELLO' },
+      { label: '(b) \u2014 3 Marks', text: 'Compare Monoalphabetic and Polyalphabetic ciphers. Using the Vigen\u00e8re cipher with the key "LEMON", encrypt the plaintext "ATTACK" showing step-by-step modular arithmetic. What is frequency analysis and why does it break monoalphabetic ciphers but not polyalphabetic ones easily?', hint: 'Hint: Ci = (Pi + Ki) mod 26; A(0)+L(11)=L, T(19)+E(4)=X, T(19)+M(12)=F, A(0)+O(14)=O, C(2)+N(13)=P, K(10)+L(11)=V \u2192 LXFOPV' },
+      { label: '(c) \u2014 3 Marks', text: 'Explain the Rail Fence and Columnar Transposition ciphers with examples. Using a Columnar Transposition cipher with the keyword "CIPHER", encrypt the plaintext "DEFEND THE EAST WALL". Show the complete process including column ordering and reading.', hint: 'Hint: Product cipher = Substitution + Transposition; this combo is the ancestor of DES/AES' }
+    ]
+  },
+  {
+    num: '05', topic: 'Modern Symmetric Encryption \u2014 DES & AES',
+    title: 'Block Cipher Design, Feistel Structure, AES Architecture, and Attacks',
+    subs: [
+      { label: '(a) \u2014 4 Marks', text: 'Explain Shannon\'s principles of Confusion and Diffusion in block cipher design. How are these principles implemented in modern block ciphers? Compare DES and AES in terms of: block size, key size, number of rounds, internal structure (Feistel vs Substitution-Permutation Network), and current security status. Why was DES replaced by AES?', hint: 'Hint: Confusion = Substitution (S-box); Diffusion = Permutation (P-box); DES=64bit block/56bit key/16 rounds/Feistel; AES=128bit block/128-256bit key/10-14 rounds/SPN' },
+      { label: '(b) \u2014 3 Marks', text: 'Describe the AES encryption process. Explain each of the four round operations: SubBytes, ShiftRows, MixColumns, and AddRoundKey. How many rounds does AES use for 128-bit, 192-bit, and 256-bit keys? Why is AES considered secure against brute-force attacks? Name at least four real-world applications of AES.', hint: 'Hint: AES-128=10 rounds, AES-192=12, AES-256=14; AES works in GF(2^8); Used in WhatsApp, Signal, TLS, VPN, 5G' },
+      { label: '(c) \u2014 3 Marks', text: 'Explain the following attacks on symmetric encryption: (i) Brute-force attack \u2014 why does key length matter? (ii) Differential and Linear Cryptanalysis (iii) Side-channel attacks. What is the meet-in-the-middle attack and why does it make Double DES (2DES) ineffective? Why was Triple DES (3DES) adopted, and why is it now being phased out?', hint: 'Hint: 2DES effective security = 2^57 not 2^112; 3DES = E-D-E with K1,K2,K3; effective key ~112 bits; SWIFT migrated 3DES to AES' }
+    ]
+  },
+  {
+    num: '06', topic: 'Threat Sources & Modern Attack Patterns',
+    title: 'Human, Technical, Physical, Organizational Threats and APTs, C2, OWASP',
+    subs: [
+      { label: '(a) \u2014 4 Marks', text: 'Classify threat sources into five categories: Human, Technical, Physical, Organizational, and Emerging/Hybrid. For each category, provide at least two specific examples and explain their impact on information security. Discuss how human threats (Hackers/Cybercriminals, Malicious Insiders, Hacktivists, Nation-State actors) differ in motivation and capability.', hint: 'Hint: Human = profit/ideology/revenge; Technical = malware/phishing/zero-day; Physical = theft/tampering/disasters; Organizational = poor policies/human error/third-party risk' },
+      { label: '(b) \u2014 3 Marks', text: 'Explain Advanced Persistent Threats (APTs) and Command-and-Control (C2) communication. How do APTs differ from regular cyberattacks in terms of duration, sophistication, and objectives? Use the SolarWinds attack as an example of a supply-chain APT with C2 infrastructure.', hint: 'Hint: APTs = long-term, stealthy, nation-state funded; C2 = hidden server for attacker commands; APT29 (Cozy Bear), APT41 examples' },
+      { label: '(c) \u2014 3 Marks', text: 'Describe the OWASP Top Threats at the application level. Explain SQL Injection, Cross-Site Scripting (XSS), Broken Authentication, and Insecure Deserialization with examples. How did the Equifax breach (2017) exploit an application-level vulnerability?', hint: 'Hint: Equifax = unpatched Apache vulnerability; OWASP = primary web app attack reference' }
+    ]
+  },
+  {
+    num: '07', topic: 'Security Mechanisms Across Five Domains',
+    title: 'IAM, Endpoint Security, Network Security, Application Security, and Cloud Security',
+    subs: [
+      { label: '(a) \u2014 4 Marks', text: 'Explain the five domains of enterprise security mechanisms: (1) Identity & Access Management (IAM), (2) Endpoint Security, (3) Network Security, (4) Application Security, and (5) Cloud Security. For each domain, list at least two specific mechanisms/tools and explain their function. Why is the statement "organizations buy security services, not just firewalls" significant?', hint: 'Hint: IAM = Okta/Azure AD/CyberArk/MFA; Endpoint = EDR/CrowdStrike/BitLocker; Network = NGFW/Palo Alto/ZTNA; AppSec = SAST/DAST/WAF; Cloud = CSPM/Wiz/CASB' },
+      { label: '(b) \u2014 3 Marks', text: 'What is Zero Trust Network Access (ZTNA)? How does it differ from traditional VPN-based remote access? Explain the principle of least privilege and how PAM (Privileged Access Management) tools like CyberArk implement it. What role does MFA play in preventing account takeover?', hint: 'Hint: ZTNA = never trust, always verify; minimal exposure; Zscaler Private Access example' },
+      { label: '(c) \u2014 3 Marks', text: 'Explain Cloud Security Posture Management (CSPM), Cloud Workload Protection Platform (CWPP), and Cloud Access Security Broker (CASB). How do SAST (Static Application Security Testing) and DAST (Dynamic Application Security Testing) contribute to application security? What is SCA (Software Composition Analysis) and why is it important?', hint: 'Hint: CSPM detects misconfigurations (Wiz/Orca); CWPP protects VMs/containers; CASB enforces cloud policies (Netskope); SCA = third-party library vulnerabilities (Snyk)' }
+    ]
+  },
+  {
+    num: '08', topic: 'Threat Modeling Methodologies',
+    title: 'STRIDE, DREAD, PASTA, OCTAVE, VAST, Attack Trees \u2014 Comprehensive Comparison',
+    subs: [
+      { label: '(a) \u2014 5 Marks', text: 'What is threat modeling? Explain the four-step process: Identify, Assess, Prioritize, and Design. Describe the five core components of every effective threat model: Assets, Threats, Attackers, Vulnerabilities, and Controls. Compare and contrast the following six threat modeling methodologies: (1) STRIDE \u2014 Microsoft\'s category-based framework, (2) DREAD \u2014 Risk scoring model, (3) PASTA \u2014 Process-driven attack simulation, (4) OCTAVE \u2014 Organizational risk evaluation, (5) VAST \u2014 Agile-friendly automated modeling, (6) Attack Trees \u2014 Visual attack path mapping.', hint: 'Hint: STRIDE = best for apps; DREAD = prioritizing; PASTA = process-driven; OCTAVE = organizational; VAST = agile/DevOps; Attack Trees = visual mapping' },
+      { label: '(b) \u2014 5 Marks', text: 'For a banking web application that processes online transactions, apply the STRIDE model to identify at least one threat for each STRIDE category. Then use DREAD to score one of these threats on a scale of 1-10 for each DREAD factor (Damage, Reproducibility, Exploitability, Affected Users, Discoverability). Explain how this combined approach helps prioritize security investments.', hint: 'Hint: Spoofing=fake login; Tampering=modify transaction; Repudiation=deny transfer; Info Disclosure=data leak; DoS=flood server; EoP=admin access' }
+    ]
+  },
+  {
+    num: '09', topic: 'DES Architecture & Feistel Network',
+    title: 'DES Internal Structure, Feistel Rounds, Key Schedule, and Evolution to 3DES',
+    subs: [
+      { label: '(a) \u2014 4 Marks', text: 'Describe the complete DES encryption process: Initial Permutation, 16 Feistel rounds, and Final Permutation. Explain the Feistel round function in detail: Expansion (32 to 48 bits), XOR with round key, S-box substitution (48 to 32 bits), and P-box permutation. Why does the Feistel structure allow the same algorithm to be used for both encryption and decryption?', hint: 'Hint: DES = Initial Permutation \u2192 16 rounds (Expansion + XOR key + S-box + P-box) \u2192 Final Permutation; Feistel decryption uses keys in reverse order' },
+      { label: '(b) \u2014 3 Marks', text: 'What is the effective key length of DES, and why was it considered insufficient? Describe how EFF\'s Deep Crack broke DES in 1998. Explain the evolution from DES to Double DES (2DES) to Triple DES (3DES). Why is 2DES vulnerable to the meet-in-the-middle attack? How does 3DES (Encrypt-Decrypt-Encrypt with K1, K2, K3) achieve an effective key length of ~112 bits?', hint: 'Hint: DES 56-bit \u2192 2^56 keys \u2192 broken in 56 hours; 2DES: encrypt with K1 then K2, but MITM reduces to 2^57; 3DES: E(K1)-D(K2)-E(K3)' },
+      { label: '(c) \u2014 3 Marks', text: 'Compare the Feistel Network structure (used in DES) with the Substitution-Permutation Network (used in AES). What are the advantages and disadvantages of each? Why did NIST choose Rijndael (an SPN cipher) over Feistel-based candidates for AES? Discuss the role of S-boxes in both DES and AES.', hint: 'Hint: Feistel = half block processed per round, reversible; SPN = entire block processed, faster; DES has 8 S-boxes; AES has 1 S-box used uniformly' }
+    ]
+  },
+  {
+    num: '10', topic: 'Comprehensive Case Studies & Evolution of Security',
+    title: 'Real-World Breaches, Evolution of Security, and Holistic Defense Strategy',
+    subs: [
+      { label: '(a) \u2014 4 Marks', text: 'Trace the evolution of security from Physical Security (locks, seals, messengers) through Military/Diplomatic Security (Enigma, Code Talkers) and Commercial Security (ATMs, SSL, GSM) to the modern Cyber Era (Cloud, IoT, Ransomware, Zero Trust). For each era, identify the primary threat and the primary defense mechanism. How has the concept of security fundamentally changed with digitalization?', hint: 'Hint: Physical = locks vs theft; Military = Enigma vs interception; Commercial = SSL vs fraud; Cyber = Zero Trust vs APTs/ransomware' },
+      { label: '(b) \u2014 3 Marks', text: 'Analyze the following four major cyber incidents and for each: identify the attack type (Interruption/Interception/Modification/Fabrication), the CIA element violated, the Kill Chain stages involved, and the security mechanism that could have prevented it: (1) GitHub DDoS 2018 (1.35 Tbps), (2) Equifax Breach 2017 (147M records), (3) Bangladesh Bank Heist 2016 ($81M stolen), (4) DigiNotar Scandal 2011 (fake certificates).', hint: 'Hint: GitHub=Interruption/Availability; Equifax=Interception/Confidentiality; Bangladesh=Modification/Integrity; DigiNotar=Fabrication/Authenticity' },
+      { label: '(c) \u2014 3 Marks', text: 'What is Defense in Depth? Explain how an organization should integrate multiple security layers (Identity, Endpoint, Network, Application, Cloud) to create a comprehensive security posture. How do red team/purple team exercises using MITRE ATT&CK TTPs validate security controls? What role does the Cyber Kill Chain play in identifying intervention points?', hint: 'Hint: Break the attack chain at each Kill Chain stage; use ATT&CK for detection coverage gaps; red team simulates attacker, purple team collaborates' }
+    ]
+  }
+];
+
+// ==================== RENDER QUESTIONS (DOM-safe) ====================
+(function() {
+  var list = document.getElementById('questions-list');
+
+  questionsData.forEach(function(q) {
+    var card = el('div', { className: 'question-card fade-in' });
+
+    var header = el('div', { className: 'question-header' });
+    header.addEventListener('click', function() { card.classList.toggle('open'); });
+
+    header.appendChild(el('div', { className: 'question-number', textContent: q.num }));
+
+    var titleArea = el('div', { className: 'question-title-area' }, [
+      el('div', { className: 'question-topic', textContent: q.topic }),
+      el('div', { className: 'question-main-title', textContent: q.title })
+    ]);
+    header.appendChild(titleArea);
+    header.appendChild(el('div', { className: 'question-marks', textContent: '10 Marks' }));
+
+    var toggleBtn = el('button', { className: 'question-toggle', textContent: '\u25BC' });
+    toggleBtn.addEventListener('click', function(e) { e.stopPropagation(); card.classList.toggle('open'); });
+    header.appendChild(toggleBtn);
+    card.appendChild(header);
+
+    var body = el('div', { className: 'question-body' });
+    var bodyInner = el('div', { className: 'question-body-inner' });
+
+    q.subs.forEach(function(sub) {
+      var subEl = el('div', { className: 'sub-question' }, [
+        el('div', { className: 'sub-question-label' }, [el('span', { textContent: sub.label })]),
+        el('p', { textContent: sub.text })
+      ]);
+      if (sub.hint) {
+        subEl.appendChild(el('div', { className: 'hint-tag', textContent: sub.hint }));
+      }
+      bodyInner.appendChild(subEl);
+    });
+
+    body.appendChild(bodyInner);
+    card.appendChild(body);
+    list.appendChild(card);
+  });
+})();
+
+// ==================== MCQ DATA ====================
+var mcqData = [
+  { q: "Which of the following is NOT a component of the CIA Triad?", options: ["Confidentiality", "Integrity", "Authentication", "Availability"], answer: 2, explanation: "The CIA Triad consists of Confidentiality, Integrity, and Availability. Authentication is a separate security service, not part of the CIA Triad." },
+  { q: "What is the opposite of the CIA Triad?", options: ["DDA (Disclosure, Destruction, Alteration)", "DAD (Disclosure, Alteration, Denial)", "DID (Disclosure, Interruption, Denial)", "DAA (Disclosure, Alteration, Access)"], answer: 1, explanation: "The opposite of the CIA Triad is DAD \u2014 Disclosure (opposite of Confidentiality), Alteration (opposite of Integrity), and Denial (opposite of Availability)." },
+  { q: "In the Bangladesh Bank Heist (2016), which CIA element was primarily violated?", options: ["Confidentiality", "Integrity", "Availability", "All three equally"], answer: 1, explanation: "The Bangladesh Bank Heist primarily violated Integrity. Attackers modified SWIFT payment messages, changing legitimate transfer requests into fraudulent ones worth $81 million." },
+  { q: "IMSI catchers are an example of which type of attack?", options: ["Active - Masquerade", "Active - Replay", "Passive - Eavesdropping", "Active - Denial of Service"], answer: 2, explanation: "IMSI catchers silently capture mobile identities without altering or disrupting communications. This is a passive eavesdropping attack. 2G networks have no authentication against them." },
+  { q: "Which threat category involves creating counterfeit objects or data within a system?", options: ["Interruption", "Interception", "Modification", "Fabrication"], answer: 3, explanation: "Fabrication involves creating entirely new, unauthorized data or objects that appear legitimate. Example: The DigiNotar Scandal (2011) where hackers generated fake digital certificates." },
+  { q: "In the STRIDE model, what does the 'R' stand for?", options: ["Ransomware", "Repudiation", "Replay", "Reconnaissance"], answer: 1, explanation: "In STRIDE (Microsoft), R stands for Repudiation \u2014 denying actions due to insufficient audit trails. Full: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege." },
+  { q: "Which security service provides irrefutable proof that a sender cannot deny having performed an action?", options: ["Authentication", "Access Control", "Nonrepudiation", "Confidentiality"], answer: 2, explanation: "Nonrepudiation provides irrefutable proof of an action's origin, ensuring the sender cannot later deny having performed the action. Enforced via digital signatures." },
+  { q: "How many stages are there in the Lockheed Martin Cyber Attack Kill Chain?", options: ["5", "6", "7", "8"], answer: 2, explanation: "The Cyber Kill Chain has 7 stages: Reconnaissance, Weaponization, Delivery, Exploitation, Installation, Command & Control, Actions on Objectives." },
+  { q: "The SolarWinds (2020) attack is best classified as which type of modern threat?", options: ["Simple phishing attack", "Supply-chain + C2 + APT combined attack", "Pure DDoS attack", "Social engineering only"], answer: 1, explanation: "SolarWinds was a classic supply-chain attack combined with C2 and APT. Attackers compromised a trusted vendor's software update, affecting ~18,000 customers including the Pentagon." },
+  { q: "In the Caesar Cipher with k=3, what is the ciphertext of 'HELLO'?", options: ["JGNNQ", "KHOOR", "LIPPS", "IFMMP"], answer: 1, explanation: "Using C = (P + k) mod 26 with k=3: H(7)\u2192K(10), E(4)\u2192H(7), L(11)\u2192O(14), L(11)\u2192O(14), O(14)\u2192R(17). Ciphertext = KHOOR." },
+  { q: "What is the key space size of a monoalphabetic substitution cipher?", options: ["26", "2^26", "26! (\u2248 4 \u00d7 10\u00b2\u2076)", "2^56"], answer: 2, explanation: "A monoalphabetic cipher uses any permutation of 26 letters, giving 26! \u2248 4 \u00d7 10\u00b2\u2076 possible keys. Despite this huge key space, it remains vulnerable to frequency analysis." },
+  { q: "Using the Vigen\u00e8re cipher with key 'LEMON', what is the first encrypted letter of plaintext 'A'?", options: ["A", "L", "M", "E"], answer: 1, explanation: "In Vigen\u00e8re: Ci = (Pi + Ki) mod 26. For A(0) + L(11) = 11 mod 26 = L. So 'A' encrypted with key letter 'L' becomes 'L'." },
+  { q: "Which classical cipher technique rearranges the order of letters without replacing them?", options: ["Substitution cipher", "Transposition cipher", "Monoalphabetic cipher", "Polyalphabetic cipher"], answer: 1, explanation: "Transposition ciphers shuffle the order of plaintext letters without changing the letters themselves. Examples: Rail Fence and Columnar Transposition ciphers." },
+  { q: "Shannon's principle of 'Confusion' in block cipher design is primarily achieved through:", options: ["Transposition/Permutation", "Substitution (S-boxes)", "Key expansion", "Round addition"], answer: 1, explanation: "Confusion obscures the relationship between the key and ciphertext, achieved through substitution (S-boxes). Diffusion spreads plaintext across ciphertext through transposition/permutation." },
+  { q: "What is the key size of DES?", options: ["64 bits", "56 bits", "128 bits", "112 bits"], answer: 1, explanation: "DES uses a 56-bit key (though input is 64 bits, 8 are parity). The 56-bit key space was brute-forced by EFF's Deep Crack in 1998 in 56 hours." },
+  { q: "Why is Double DES (2DES) considered insecure despite using two keys?", options: ["It uses the same key twice", "Meet-in-the-middle attack reduces effective security to ~2^57", "It has only 8 rounds", "The block size is too small"], answer: 1, explanation: "Double DES is vulnerable to the meet-in-the-middle attack, which requires only ~2^57 operations instead of the expected 2^112." },
+  { q: "How many rounds does AES-256 use?", options: ["10", "12", "14", "16"], answer: 2, explanation: "AES round count depends on key size: AES-128 = 10 rounds, AES-192 = 12 rounds, AES-256 = 14 rounds." },
+  { q: "Which AES round operation provides diffusion through linear algebra over GF(2^8)?", options: ["SubBytes", "ShiftRows", "MixColumns", "AddRoundKey"], answer: 2, explanation: "MixColumns provides diffusion via linear algebra over GF(2^8). SubBytes = confusion (non-linear substitution), ShiftRows = permutation, AddRoundKey = XOR with round key." },
+  { q: "Which attack exploits the physical implementation rather than the algorithm itself?", options: ["Brute-force attack", "Differential cryptanalysis", "Side-channel attack", "Linear cryptanalysis"], answer: 2, explanation: "Side-channel attacks target the implementation, not the algorithm. Examples: measuring power consumption or electromagnetic emissions to deduce keys." },
+  { q: "The MITRE ATT&CK framework is best described as:", options: ["A linear attack lifecycle model", "A living knowledge base of adversary TTPs from real-world observations", "A risk scoring methodology", "An organizational risk evaluation framework"], answer: 1, explanation: "MITRE ATT&CK is a matrix-based, living knowledge base of adversary Tactics, Techniques, and Procedures (TTPs) derived from real-world observations." },
+  { q: "Which threat category does a DDoS attack fall under?", options: ["Interception", "Modification", "Interruption", "Fabrication"], answer: 2, explanation: "DDoS attacks are Interruption attacks \u2014 they make systems unavailable to legitimate users, violating the Availability element of the CIA Triad. Example: GitHub DDoS 2018 (1.35 Tbps)." },
+  { q: "The DigiNotar Scandal (2011) is an example of which threat category?", options: ["Interruption", "Interception", "Modification", "Fabrication"], answer: 3, explanation: "DigiNotar was a Fabrication attack. Hackers created fake digital certificates (counterfeit objects) to impersonate Google and Yahoo, breaking authenticity and integrity." },
+  { q: "What does DREAD stand for in threat modeling?", options: ["Damage, Replication, Exploit, Access, Detection", "Damage, Reproducibility, Exploitability, Affected users, Discoverability", "Defense, Risk, Evaluation, Assessment, Design", "Detection, Response, Escalation, Analysis, Defense"], answer: 1, explanation: "DREAD = Damage potential, Reproducibility, Exploitability, Affected users, Discoverability. It is a risk scoring model for prioritizing threats, rating each factor typically from 1-10." },
+  { q: "Which type of threat source includes poor policies and human error?", options: ["Human threats", "Technical threats", "Physical threats", "Organizational threats"], answer: 3, explanation: "Organizational threats arise from internal business weaknesses: poor policies, inadequate access controls, human error (misconfigurations, accidental deletion), and third-party/vendor risks." },
+  { q: "What distinguishes an APT from a regular cyberattack?", options: ["APTs only target individuals", "APTs are short-term but highly destructive", "APTs are long-term, stealthy campaigns usually by nation-states", "APTs only use phishing"], answer: 2, explanation: "APTs (Advanced Persistent Threats) are long-term, stealthy campaigns by nation-states or organized groups. They infiltrate, stay hidden for months/years, and slowly exfiltrate data. Examples: APT29 (Cozy Bear), APT41." },
+  { q: "In the Equifax breach (2017), what was the root cause?", options: ["Employee leaked passwords", "DDoS attack overwhelmed servers", "Unpatched Apache web application vulnerability", "Fake digital certificates"], answer: 2, explanation: "The Equifax breach exposed 147 million records due to failure to patch a known vulnerability in the Apache web application (OWASP-style vulnerability). They also failed to detect it on time." },
+  { q: "Command-and-Control (C2) communication allows attackers to:", options: ["Only encrypt files on victim machines", "Issue commands, exfiltrate data, and update malware remotely", "Only monitor network traffic passively", "Physically access server rooms"], answer: 1, explanation: "C2 channels let attackers issue commands, exfiltrate data, and update malware on infected machines. In SolarWinds, the trojanized software communicated silently with attacker-controlled C2 servers." },
+  { q: "Which security domain does CyberArk (Privileged Access Management) belong to?", options: ["Endpoint Security", "Network Security", "Identity & Access Management (IAM)", "Cloud Security"], answer: 2, explanation: "CyberArk is a PAM (Privileged Access Management) tool that falls under the IAM domain. It protects administrator and service accounts to prevent internal abuse or lateral movement by attackers." },
+  { q: "What is the function of a WAF (Web Application Firewall)?", options: ["Encrypting data at rest on endpoints", "Protecting web apps from SQL Injection and XSS attacks", "Managing cloud workload configurations", "Providing VPN access to remote users"], answer: 1, explanation: "A WAF (Web Application Firewall) protects web applications from common attacks like SQL Injection and Cross-Site Scripting (XSS) at the perimeter. Examples: Cloudflare WAF, F5." },
+  { q: "CSPM (Cloud Security Posture Management) primarily detects:", options: ["Malware on endpoints", "Network intrusions", "Cloud configuration errors that expose resources", "Phishing emails"], answer: 2, explanation: "CSPM tools like Wiz and Orca detect cloud configuration errors (misconfigurations) that leave data or resources exposed. This is critical as cloud environments are dynamic and distributed." },
+  { q: "Zero Trust Network Access (ZTNA) is based on which principle?", options: ["Trust but verify", "Never trust, always verify", "Trust internal users automatically", "Only verify external connections"], answer: 1, explanation: "ZTNA follows the principle of 'never trust, always verify.' It provides secure remote access based on minimal exposure and strict verification, unlike traditional VPNs that grant broad network access." },
+  { q: "What is the Playfair Cipher known for?", options: ["Using a single-letter substitution", "Using digraph (two-letter) substitution", "Using columnar transposition only", "Using a one-time pad"], answer: 1, explanation: "The Playfair Cipher uses digraph substitution (encrypting two letters at a time), hiding letter frequencies better than simple Caesar substitution. It was used by the British Army in WWI." },
+  { q: "A product cipher combines which two techniques?", options: ["Hashing and encryption", "Substitution and transposition", "Public and private keys", "Compression and encryption"], answer: 1, explanation: "A product cipher combines substitution (hides meaning) and transposition (spreads it out). Together they make frequency analysis much harder. This concept is the ancestor of modern block ciphers like DES and AES." },
+  { q: "In DES, how many S-boxes are used in each round?", options: ["1", "4", "8", "16"], answer: 2, explanation: "DES uses 8 S-boxes in each round. The S-boxes provide the non-linear substitution step, which is the critical component giving DES its security. Each S-box takes 6-bit input and produces 4-bit output." },
+  { q: "The DES round function consists of which operations in order?", options: ["S-box, XOR, Expansion, P-box", "Expansion, XOR with key, S-box, P-box", "P-box, S-box, XOR, Expansion", "XOR, Expansion, P-box, S-box"], answer: 1, explanation: "The DES round function: (1) Expansion from 32 to 48 bits, (2) XOR with the 48-bit round key, (3) S-box substitution (48 to 32 bits), (4) P-box permutation. This implements confusion and diffusion." },
+  { q: "What is the effective key length of Triple DES (3DES)?", options: ["56 bits", "168 bits", "112 bits", "128 bits"], answer: 2, explanation: "3DES uses three keys (K1, K2, K3) with E-D-E (Encrypt-Decrypt-Encrypt) operations. While total key material is 168 bits, the effective security strength is approximately 112 bits due to meet-in-the-middle considerations." },
+  { q: "Which AES operation is NOT performed in the final round?", options: ["SubBytes", "ShiftRows", "MixColumns", "AddRoundKey"], answer: 2, explanation: "In AES, the final round omits the MixColumns step. The final round performs only SubBytes, ShiftRows, and AddRoundKey. This is a design choice in the Rijndael algorithm." },
+  { q: "Al-Kindi, a 9th-century Arab mathematician, invented which cryptanalysis technique?", options: ["Brute-force attack", "Frequency analysis", "Differential cryptanalysis", "Side-channel analysis"], answer: 1, explanation: "Al-Kindi invented frequency analysis \u2014 realizing that certain letters occur more frequently in language (like 'E' in English at ~12%). By analyzing ciphertext letter frequencies, substitution ciphers can be broken." },
+  { q: "Which of the following is NOT one of the five security mechanism domains discussed in the slides?", options: ["Identity & Access Management", "Data Loss Prevention", "Application Security", "Cloud Security"], answer: 1, explanation: "The five domains are: (1) Identity & Access Management, (2) Endpoint Security, (3) Network Security, (4) Application Security, (5) Cloud Security. Data Loss Prevention is a specific tool, not one of the five primary domains." },
+  { q: "In the evolution of security, the Enigma machine belongs to which era?", options: ["Physical Security era", "Military/Diplomatic Security era", "Commercial Security era", "Cyber Era"], answer: 1, explanation: "The Enigma machine, used by Germans in WWII, belongs to the Military/Diplomatic Security era. The evolution goes: Physical Security (locks/seals) \u2192 Military/Diplomatic (Enigma/Code Talkers) \u2192 Commercial (ATMs/SSL/GSM) \u2192 Cyber Era (Cloud/IoT/Zero Trust)." }
+];
+
+// ==================== MCQ RENDERING (DOM-safe) ====================
+var answered = 0;
+var correctCount = 0;
+
+function renderMCQs() {
+  var container = document.getElementById('mcq-container');
+  while (container.firstChild) container.removeChild(container.firstChild);
+
+  mcqData.forEach(function(mcq, idx) {
+    var card = el('div', { className: 'mcq-card fade-in', id: 'mcq-' + idx });
+
+    card.appendChild(el('div', { className: 'mcq-question-num', textContent: 'Question ' + (idx + 1) + ' of ' + mcqData.length }));
+    card.appendChild(el('div', { className: 'mcq-question-text', textContent: mcq.q }));
+
+    var optionsDiv = el('div', { className: 'mcq-options' });
+    mcq.options.forEach(function(opt, oi) {
+      var optEl = el('div', { className: 'mcq-option', 'data-q': String(idx), 'data-o': String(oi) }, [
+        el('div', { className: 'mcq-option-marker', textContent: String.fromCharCode(65 + oi) }),
+        el('span', { textContent: opt })
+      ]);
+      optEl.addEventListener('click', function() { selectOption(idx, oi); });
+      optionsDiv.appendChild(optEl);
+    });
+    card.appendChild(optionsDiv);
+
+    var explDiv = el('div', { className: 'mcq-explanation', id: 'explanation-' + idx });
+    explDiv.appendChild(el('strong', { textContent: 'Explanation: ' }));
+    explDiv.appendChild(document.createTextNode(mcq.explanation));
+    card.appendChild(explDiv);
+
+    container.appendChild(card);
+  });
+
+  document.querySelectorAll('.mcq-card.fade-in').forEach(function(e) { observer.observe(e); });
+}
+
+function selectOption(qIdx, oIdx) {
+  var card = document.getElementById('mcq-' + qIdx);
+  if (card.classList.contains('answered-correct') || card.classList.contains('answered-incorrect')) return;
+
+  var options = card.querySelectorAll('.mcq-option');
+  var correct = mcqData[qIdx].answer;
+
+  options.forEach(function(opt) { opt.classList.add('disabled'); });
+
+  if (oIdx === correct) {
+    options[oIdx].classList.add('correct');
+    card.classList.add('answered-correct');
+    correctCount++;
+  } else {
+    options[oIdx].classList.add('incorrect');
+    options[correct].classList.add('correct');
+    card.classList.add('answered-incorrect');
+  }
+
+  answered++;
+  document.getElementById('explanation-' + qIdx).classList.add('visible');
+  updateProgress();
+}
+
+function updateProgress() {
+  document.getElementById('progress-text').textContent = answered + ' / ' + mcqData.length + ' answered';
+  document.getElementById('progress-bar').style.width = (answered / mcqData.length * 100) + '%';
+  document.getElementById('score-display').textContent = 'Score: ' + correctCount + ' / ' + answered;
+
+  if (answered === mcqData.length) {
+    var banner = document.getElementById('result-banner');
+    banner.classList.add('visible');
+    var pct = Math.round(correctCount / mcqData.length * 100);
+    document.getElementById('final-score').textContent = correctCount + '/' + mcqData.length + ' (' + pct + '%)';
+    var msg = pct >= 90 ? 'Outstanding! You are well-prepared for the midterm.'
+            : pct >= 70 ? 'Good grasp of the material. Review the explanations for missed questions.'
+            : pct >= 50 ? 'Fair understanding. Focus on the topics you got wrong.'
+            : 'Needs significant review. Re-study the slides carefully.';
+    document.getElementById('final-text').textContent = msg;
+  }
+}
+
+function resetQuiz() {
+  answered = 0;
+  correctCount = 0;
+  document.getElementById('result-banner').classList.remove('visible');
+  renderMCQs();
+  updateProgress();
+  document.getElementById('mcq-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ==================== SCROLL ANIMATIONS ====================
+var observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(function(e) { observer.observe(e); });
+
+// ==================== EVENT LISTENERS ====================
+document.getElementById('top-link').addEventListener('click', function(e) {
+  e.preventDefault();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+document.getElementById('reset-btn').addEventListener('click', resetQuiz);
+
+// ==================== INIT ====================
+renderMCQs();
+updateProgress();
+</script>
+</body>
+</html>
